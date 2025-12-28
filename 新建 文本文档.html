@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高级二维码生成器</title>
+    <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 30px;
+            gap: 30px;
+        }
+
+        .settings-panel {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .preview-panel {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .content-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .content-type-btn {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .content-type-btn.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content-type-btn:hover:not(.active) {
+            border-color: #667eea;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input[type="text"],
+        .input-group input[type="password"],
+        .input-group input[type="email"],
+        .input-group textarea,
+        .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .wifi-fields {
+            display: none;
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .wifi-fields.active {
+            display: block;
+        }
+
+        .wifi-icon {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .color-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .color-type-btn {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .color-type-btn.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .color-picker-container {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-picker-wrapper span {
+            font-size: 0.85em;
+            color: #666;
+            min-width: 50px;
+        }
+
+        .color-picker {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .color-picker::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .color-picker::-webkit-color-swatch {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .gradient-preview {
+            flex: 1;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .gradient-settings {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+
+        .gradient-angle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gradient-angle input[type="range"] {
+            flex: 1;
+            height: 8px;
+            -webkit-appearance: none;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .gradient-angle input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .gradient-angle span {
+            font-size: 0.9em;
+            color: #666;
+            min-width: 50px;
+        }
+
+        .logo-upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .logo-upload-area:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .logo-upload-area input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .logo-upload-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .logo-upload-text {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .logo-preview {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .logo-preview.active {
+            display: block;
+        }
+
+        .logo-preview img {
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .logo-preview .logo-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .remove-logo-btn {
+            padding: 8px 15px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: background 0.3s;
+        }
+
+        .remove-logo-btn:hover {
+            background: #ff6b81;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #34ce57;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9em;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .qr-canvas {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .qr-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        
+        .qr-container canvas,
+        .qr-container svg {
+            max-width: 100%;
+            height: auto !important;
+        }
+
+        .qr-placeholder {
+            text-align: center;
+            color: #999;
+        }
+
+        .qr-placeholder-icon {
+            font-size: 5em;
+            margin-bottom: 15px;
+        }
+
+        .qr-placeholder p {
+            font-size: 1.1em;
+        }
+
+        .tips {
+            background: #e8f4fd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .tips-title {
+            font-weight: 600;
+            color: #2196F3;
+            margin-bottom: 8px;
+        }
+
+        .tips-content {
+            font-size: 0.85em;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: #28a745;
+        }
+
+        .notification.error {
+            background: #dc3545;
+        }
+
+        .notification.info {
+            background: #17a2b8;
+        }
+
+        /* 用户状态栏 */
+        .user-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* 模态框样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 450px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .modal-close {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: none;
+            background: #f0f0f0;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .modal-close:hover {
+            background: #e0e0e0;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: none;
+            font-size: 1em;
+            cursor: pointer;
+            color: #666;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .auth-tab.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .auth-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .auth-form .btn {
+            margin-top: 20px;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .auth-switch a {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .auth-switch a:hover {
+            text-decoration: underline;
+        }
+
+        /* 个人中心样式 */
+        .personal-center {
+            display: none;
+        }
+
+        .personal-center.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .qr-history {
+            margin-top: 20px;
+        }
+
+        .qr-history-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .qr-history-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .qr-history-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .qr-history-item:hover {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .qr-history-preview {
+            width: 60px;
+            height: 60px;
+            flex-shrink: 0;
+        }
+
+        .qr-history-preview canvas,
+        .qr-history-preview svg {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .qr-history-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .qr-history-content {
+            font-size: 0.9em;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 5px;
+        }
+
+        .qr-history-time {
+            font-size: 0.8em;
+            color: #999;
+        }
+
+        .qr-history-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .qr-history-actions .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8em;
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-history-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .delete-all-btn {
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .hidden-wifi-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+
+        .hidden-wifi-option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .hidden-wifi-option span {
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .color-picker-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .gradient-preview {
+                width: 100%;
+            }
+
+            .user-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .qr-history-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .qr-history-actions {
+                margin-top: 10px;
+            }
+
+            .content-type-selector {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>高级二维码生成器</h1>
+            <p>创建个性化、可扫描的二维码，支持自定义颜色、Logo和WiFi分享</p>
+        </div>
+
+        <div class="main-content">
+            <div class="settings-panel">
+                <!-- 二维码类型选择 -->
+                <div class="section">
+                    <h3 class="section-title">二维码类型</h3>
+                    <div class="content-type-selector">
+                        <button class="content-type-btn active" data-type="text">
+                            <span>📝</span> 文本/网址
+                        </button>
+                        <button class="content-type-btn" data-type="wifi">
+                            <span>📶</span> WiFi分享
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 内容输入区域 -->
+                <div class="section" id="text-content-section">
+                    <h3 class="section-title">二维码内容</h3>
+                    <div class="input-group">
+                        <label for="qr-content">输入网址或文本内容</label>
+                        <textarea id="qr-content" placeholder="例如：https://www.example.com 或 欢迎访问我们的网站"></textarea>
+                    </div>
+                </div>
+
+                <!-- WiFi设置区域 -->
+                <div class="section" id="wifi-content-section" style="display: none;">
+                    <h3 class="section-title">WiFi网络信息</h3>
+                    <div class="wifi-fields active">
+                        <div class="wifi-icon">📶</div>
+                        <div class="input-group">
+                            <label for="wifi-ssid">网络名称 (SSID)</label>
+                            <input type="text" id="wifi-ssid" placeholder="请输入WiFi名称">
+                        </div>
+                        <div class="input-group">
+                            <label for="wifi-password">密码</label>
+                            <input type="password" id="wifi-password" placeholder="请输入WiFi密码">
+                        </div>
+                        <div class="input-group">
+                            <label for="wifi-encryption">加密类型</label>
+                            <select id="wifi-encryption">
+                                <option value="WPA">WPA/WPA2 (最常用)</option>
+                                <option value="WEP">WEP (旧式加密)</option>
+                                <option value="nopass">无密码</option>
+                            </select>
+                        </div>
+                        <div class="hidden-wifi-option">
+                            <input type="checkbox" id="wifi-hidden">
+                            <span>隐藏网络</span>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; padding: 15px; background: #e8f4fd; border-radius: 8px; font-size: 0.85em; color: #555;">
+                        <strong>💡 提示：</strong>扫描此二维码后，手机将自动连接WiFi网络。确保密码输入正确。
+                    </div>
+                </div>
+
+                <!-- 颜色设置区域 -->
+                <div class="section">
+                    <h3 class="section-title">颜色设置</h3>
+                    <div class="color-type-selector">
+                        <button class="color-type-btn active" data-type="solid">纯色</button>
+                        <button class="color-type-btn" data-type="gradient">渐变色</button>
+                    </div>
+
+                    <div class="color-picker-container">
+                        <div class="color-picker-wrapper">
+                            <span>颜色:</span>
+                            <input type="color" id="color1" class="color-picker" value="#000000">
+                        </div>
+                        <div class="color-picker-wrapper gradient-only" style="display: none;">
+                            <span>至:</span>
+                            <input type="color" id="color2" class="color-picker" value="#667eea">
+                        </div>
+                    </div>
+
+                    <div class="gradient-settings gradient-only" style="display: none;">
+                        <label style="font-size: 0.9em; color: #555; margin-bottom: 10px; display: block;">渐变角度</label>
+                        <div class="gradient-angle">
+                            <input type="range" id="gradient-angle" min="0" max="360" value="45">
+                            <span id="angle-value">45°</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logo设置区域 -->
+                <div class="section">
+                    <h3 class="section-title">中心图标</h3>
+                    <div class="logo-upload-area">
+                        <input type="file" id="logo-upload" accept="image/*">
+                        <div class="logo-upload-icon">📷</div>
+                        <div class="logo-upload-text">点击或拖拽上传图片<br>支持 JPG, PNG, SVG 格式</div>
+                    </div>
+                    <div class="logo-preview" id="logo-preview">
+                        <img id="logo-img" src="" alt="Logo预览">
+                        <div class="logo-info">
+                            <span id="logo-name">logo.png</span>
+                            <button class="remove-logo-btn" id="remove-logo">删除</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 生成按钮 -->
+                <div class="button-group">
+                    <button class="btn btn-primary" id="generate-btn">
+                        <span>⚡</span> 生成二维码
+                    </button>
+                    <button class="btn btn-secondary" id="download-btn" disabled>
+                        <span>💾</span> 下载PNG
+                    </button>
+                </div>
+            </div>
+
+            <!-- 预览区域 -->
+            <div class="preview-panel">
+                <div class="qr-canvas">
+                    <div class="qr-container" id="qr-container">
+                        <div class="qr-placeholder">
+                            <div class="qr-placeholder-icon">📱</div>
+                            <p>填写上方内容后点击生成二维码</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tips">
+                    <div class="tips-title">使用提示</div>
+                    <div class="tips-content">
+                        • <strong>WiFi二维码：</strong>扫描后自动连接无线网络<br>
+                        • 确保输入的内容正确无误<br>
+                        • 颜色对比度越高越容易扫描<br>
+                        • Logo大小建议不超过二维码的30%<br>
+                        • 生成后可使用手机相机测试扫描<br>
+                        • 登录后自动保存二维码历史记录
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户状态栏 -->
+    <div class="user-bar" id="user-bar">
+        <div class="user-info" id="user-info">
+            <div class="user-avatar" id="user-avatar">?</div>
+            <span class="user-name" id="user-name">未登录</span>
+        </div>
+        <div class="user-actions" id="user-actions">
+            <button class="btn btn-primary btn-small" id="login-btn">登录</button>
+            <button class="btn btn-secondary btn-small" id="register-btn">注册</button>
+        </div>
+    </div>
+
+    <!-- 通知提示 -->
+    <div class="notification" id="notification"></div>
+
+    <!-- 登录模态框 -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="auth-modal-title">登录</h2>
+                <button class="modal-close" id="auth-modal-close">&times;</button>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">登录</button>
+                <button class="auth-tab" data-tab="register">注册</button>
+            </div>
+
+            <!-- 登录表单 -->
+            <form class="auth-form active" id="login-form">
+                <div class="input-group">
+                    <label for="login-username">用户名</label>
+                    <input type="text" id="login-username" placeholder="请输入用户名" required>
+                </div>
+                <div class="input-group">
+                    <label for="login-password">密码</label>
+                    <input type="password" id="login-password" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <span>🔑</span> 登录
+                </button>
+                <div class="auth-switch">
+                    还没有账号？<a id="switch-to-register">立即注册</a>
+                </div>
+            </form>
+
+            <!-- 注册表单 -->
+            <form class="auth-form" id="register-form">
+                <div class="input-group">
+                    <label for="register-username">用户名</label>
+                    <input type="text" id="register-username" placeholder="请输入用户名（3-20位）" required minlength="3" maxlength="20">
+                </div>
+                <div class="input-group">
+                    <label for="register-email">邮箱</label>
+                    <input type="email" id="register-email" placeholder="请输入邮箱" required>
+                </div>
+                <div class="input-group">
+                    <label for="register-password">密码</label>
+                    <input type="password" id="register-password" placeholder="请输入密码（6-20位）" required minlength="6" maxlength="20">
+                </div>
+                <div class="input-group">
+                    <label for="register-password-confirm">确认密码</label>
+                    <input type="password" id="register-password-confirm" placeholder="请再次输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <span>📝</span> 注册
+                </button>
+                <div class="auth-switch">
+                    已有账号？<a id="switch-to-login">立即登录</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 个人中心模态框 -->
+    <div class="modal-overlay" id="personal-center-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">个人中心</h2>
+                <button class="modal-close" id="personal-center-close">&times;</button>
+            </div>
+
+            <div class="personal-center active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-qr-count">0</div>
+                        <div class="stat-label">二维码总数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="saved-qr-count">0</div>
+                        <div class="stat-label">已保存</div>
+                    </div>
+                </div>
+
+                <div class="qr-history">
+                    <h3 class="qr-history-title">二维码历史</h3>
+                    <div class="qr-history-list" id="qr-history-list">
+                        <div class="empty-history">
+                            <div class="empty-history-icon">📭</div>
+                            <p>还没有保存的二维码</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger delete-all-btn" id="delete-all-qr" style="display: none;">
+                        <span>🗑️</span> 清空所有记录
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let qrCode = null;
+        let logoDataUrl = null;
+        let isGradient = false;
+        let currentUser = null;
+        let contentType = 'text'; // 'text' 或 'wifi'
+
+        // DOM元素
+        const qrContent = document.getElementById('qr-content');
+        const color1 = document.getElementById('color1');
+        const color2 = document.getElementById('color2');
+        const gradientAngle = document.getElementById('gradient-angle');
+        const angleValue = document.getElementById('angle-value');
+        const logoUpload = document.getElementById('logo-upload');
+        const logoPreview = document.getElementById('logo-preview');
+        const logoImg = document.getElementById('logo-img');
+        const logoName = document.getElementById('logo-name');
+        const removeLogo = document.getElementById('remove-logo');
+        const generateBtn = document.getElementById('generate-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const qrContainer = document.getElementById('qr-container');
+        const notification = document.getElementById('notification');
+        const colorTypeBtns = document.querySelectorAll('.color-type-btn');
+        const gradientOnlyElements = document.querySelectorAll('.gradient-only');
+        const contentTypeBtns = document.querySelectorAll('.content-type-btn');
+
+        // WiFi相关元素
+        const textContentSection = document.getElementById('text-content-section');
+        const wifiContentSection = document.getElementById('wifi-content-section');
+        const wifiSSID = document.getElementById('wifi-ssid');
+        const wifiPassword = document.getElementById('wifi-password');
+        const wifiEncryption = document.getElementById('wifi-encryption');
+        const wifiHidden = document.getElementById('wifi-hidden');
+
+        // 用户相关元素
+        const userBar = document.getElementById('user-bar');
+        const userInfo = document.getElementById('user-info');
+        const userAvatar = document.getElementById('user-avatar');
+        const userName = document.getElementById('user-name');
+        const userActions = document.getElementById('user-actions');
+        const loginBtn = document.getElementById('login-btn');
+        const registerBtn = document.getElementById('register-btn');
+
+        // 模态框元素
+        const authModal = document.getElementById('auth-modal');
+        const authModalTitle = document.getElementById('auth-modal-title');
+        const authModalClose = document.getElementById('auth-modal-close');
+        const authTabs = document.querySelectorAll('.auth-tab');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const switchToRegister = document.getElementById('switch-to-register');
+        const switchToLogin = document.getElementById('switch-to-login');
+
+        // 个人中心模态框元素
+        const personalCenterModal = document.getElementById('personal-center-modal');
+        const personalCenterClose = document.getElementById('personal-center-close');
+        const totalQrCount = document.getElementById('total-qr-count');
+        const savedQrCount = document.getElementById('saved-qr-count');
+        const qrHistoryList = document.getElementById('qr-history-list');
+        const deleteAllQr = document.getElementById('delete-all-qr');
+
+        // 初始化二维码生成器
+        function initQRCode() {
+            qrCode = new QRCodeStyling({
+                width: 300,
+                height: 300,
+                type: 'svg',
+                data: '',
+                image: '',
+                dotsOptions: {
+                    color: '#000000',
+                    type: 'rounded'
+                },
+                backgroundOptions: {
+                    color: '#ffffff'
+                },
+                imageOptions: {
+                    crossOrigin: 'anonymous',
+                    margin: 10
+                },
+                cornersSquareOptions: {
+                    type: 'extra-rounded'
+                },
+                cornersDotOptions: {
+                    type: 'dot'
+                }
+            });
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // 生成WiFi二维码内容
+        function generateWiFiContent() {
+            const ssid = wifiSSID.value.trim();
+            const password = wifiPassword.value;
+            const encryption = wifiEncryption.value;
+            const hidden = wifiHidden.checked;
+
+            if (!ssid) {
+                showNotification('请输入WiFi名称(SSID)', 'error');
+                return null;
+            }
+
+            // WiFi二维码标准格式: WIFI:T:WPA;S:MyNetwork;P:MyPassword;H:false;;
+            const wifiString = `WIFI:T:${encryption};S:${ssid};P:${password};H:${hidden};;`;
+            return wifiString;
+        }
+
+        // 内容类型切换
+        contentTypeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                contentTypeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                contentType = btn.dataset.type;
+
+                if (contentType === 'wifi') {
+                    textContentSection.style.display = 'none';
+                    wifiContentSection.style.display = 'block';
+                } else {
+                    textContentSection.style.display = 'block';
+                    wifiContentSection.style.display = 'none';
+                }
+            });
+        });
+
+        // 用户相关函数
+        function checkUserStatus() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUserUI(true);
+            } else {
+                currentUser = null;
+                updateUserUI(false);
+            }
+        }
+
+        function updateUserUI(isLoggedIn) {
+            if (isLoggedIn && currentUser) {
+                userName.textContent = currentUser.username;
+                userAvatar.textContent = currentUser.username.charAt(0).toUpperCase();
+                userActions.innerHTML = `
+                    <button class="btn btn-secondary btn-small" id="personal-center-btn">
+                        <span>👤</span> 个人中心
+                    </button>
+                    <button class="btn btn-danger btn-small" id="logout-btn">
+                        <span>🚪</span> 退出
+                    </button>
+                `;
+                
+                // 绑定个人中心按钮
+                document.getElementById('personal-center-btn').addEventListener('click', () => {
+                    openPersonalCenter();
+                });
+                
+                // 绑定退出按钮
+                document.getElementById('logout-btn').addEventListener('click', () => {
+                    logout();
+                });
+            } else {
+                userName.textContent = '未登录';
+                userAvatar.textContent = '?';
+                userActions.innerHTML = `
+                    <button class="btn btn-primary btn-small" id="login-btn">登录</button>
+                    <button class="btn btn-secondary btn-small" id="register-btn">注册</button>
+                `;
+                
+                // 重新绑定登录注册按钮
+                document.getElementById('login-btn').addEventListener('click', () => {
+                    openAuthModal('login');
+                });
+                
+                document.getElementById('register-btn').addEventListener('click', () => {
+                    openAuthModal('register');
+                });
+            }
+        }
+
+        function login(username, password) {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = { username: user.username, email: user.email };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateUserUI(true);
+                closeAuthModal();
+                showNotification(`欢迎回来，${user.username}！`, 'success');
+                return true;
+            } else {
+                showNotification('用户名或密码错误', 'error');
+                return false;
+            }
+        }
+
+        function register(username, email, password) {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            // 检查用户名是否已存在
+            if (users.some(u => u.username === username)) {
+                showNotification('用户名已存在', 'error');
+                return false;
+            }
+            
+            // 检查邮箱是否已存在
+            if (users.some(u => u.email === email)) {
+                showNotification('邮箱已被注册', 'error');
+                return false;
+            }
+            
+            // 创建新用户
+            const newUser = { username, email, password };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // 自动登录
+            currentUser = { username, email };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            updateUserUI(true);
+            closeAuthModal();
+            showNotification(`注册成功，欢迎 ${username}！`, 'success');
+            return true;
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateUserUI(false);
+            showNotification('已退出登录', 'info');
+        }
+
+        // 模态框函数
+        function openAuthModal(tab = 'login') {
+            authModal.classList.add('active');
+            switchAuthTab(tab);
+        }
+
+        function closeAuthModal() {
+            authModal.classList.remove('active');
+            // 重置表单
+            loginForm.reset();
+            registerForm.reset();
+        }
+
+        function switchAuthTab(tab) {
+            authTabs.forEach(t => t.classList.remove('active'));
+            document.querySelector(`.auth-tab[data-tab="${tab}"]`).classList.add('active');
+            
+            if (tab === 'login') {
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+                authModalTitle.textContent = '登录';
+            } else {
+                loginForm.classList.remove('active');
+                registerForm.classList.add('active');
+                authModalTitle.textContent = '注册';
+            }
+        }
+
+        function openPersonalCenter() {
+            personalCenterModal.classList.add('active');
+            loadQRHistory();
+        }
+
+        function closePersonalCenter() {
+            personalCenterModal.classList.remove('active');
+        }
+
+        // 二维码历史相关函数
+        function saveQRHistory(content, options) {
+            if (!currentUser) return;
+            
+            const userQRs = JSON.parse(localStorage.getItem(`qrcodes_${currentUser.username}`) || '[]');
+            
+            const qrData = {
+                id: Date.now(),
+                content: content,
+                options: {
+                    color1: options.color1,
+                    color2: options.color2 || null,
+                    isGradient: options.isGradient,
+                    gradientAngle: options.gradientAngle || 0,
+                    logo: options.logo || null,
+                    contentType: options.contentType || 'text',
+                    wifiSSID: options.wifiSSID || null,
+                    timestamp: new Date().toISOString()
+                }
+            };
+            
+            // 添加到历史记录开头
+            userQRs.unshift(qrData);
+            
+            // 限制保存数量，最多100条
+            if (userQRs.length > 100) {
+                userQRs.pop();
+            }
+            
+            localStorage.setItem(`qrcodes_${currentUser.username}`, JSON.stringify(userQRs));
+        }
+
+        function loadQRHistory() {
+            if (!currentUser) return;
+            
+            const userQRs = JSON.parse(localStorage.getItem(`qrcodes_${currentUser.username}`) || '[]');
+            
+            // 更新统计
+            totalQrCount.textContent = userQRs.length;
+            savedQrCount.textContent = userQRs.length;
+            
+            if (userQRs.length === 0) {
+                qrHistoryList.innerHTML = `
+                    <div class="empty-history">
+                        <div class="empty-history-icon">📭</div>
+                        <p>还没有保存的二维码</p>
+                    </div>
+                `;
+                deleteAllQr.style.display = 'none';
+            } else {
+                renderQRHistory(userQRs);
+                deleteAllQr.style.display = 'block';
+            }
+        }
+
+        function renderQRHistory(qrList) {
+            qrHistoryList.innerHTML = '';
+            
+            qrList.forEach(qr => {
+                const item = document.createElement('div');
+                item.className = 'qr-history-item';
+                item.dataset.id = qr.id;
+                
+                // 重新生成二维码用于预览
+                const previewContainer = document.createElement('div');
+                previewContainer.className = 'qr-history-preview';
+                
+                const qrOptions = {
+                    width: 100,
+                    height: 100,
+                    type: 'svg',
+                    data: qr.content,
+                    image: qr.options.logo || '',
+                    dotsOptions: {
+                        type: 'rounded',
+                        color: qr.options.isGradient ? undefined : qr.options.color1
+                    },
+                    backgroundOptions: {
+                        color: '#ffffff'
+                    },
+                    imageOptions: {
+                        crossOrigin: 'anonymous',
+                        margin: 5
+                    }
+                };
+                
+                if (qr.options.isGradient) {
+                    qrOptions.dotsOptions.gradient = {
+                        type: 'linear',
+                        rotation: qr.options.gradientAngle * (Math.PI / 180),
+                        colorStops: [
+                            { offset: 0, color: qr.options.color1 },
+                            { offset: 1, color: qr.options.color2 }
+                        ]
+                    };
+                }
+                
+                const tempQR = new QRCodeStyling(qrOptions);
+                tempQR.append(previewContainer);
+                
+                const date = new Date(qr.options.timestamp);
+                const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+                
+                // 根据类型显示不同内容
+                let displayContent = qr.content;
+                if (qr.options.contentType === 'wifi') {
+                    displayContent = `📶 WiFi: ${qr.options.wifiSSID || '未知'}`;
+                }
+                
+                item.innerHTML = `
+                    <div class="qr-history-info">
+                        <div class="qr-history-content" title="${qr.content}">${displayContent}</div>
+                        <div class="qr-history-time">${formattedDate}</div>
+                    </div>
+                    <div class="qr-history-actions">
+                        <button class="btn btn-primary btn-small view-qr" data-id="${qr.id}">查看</button>
+                        <button class="btn btn-danger btn-small delete-qr" data-id="${qr.id}">删除</button>
+                    </div>
+                `;
+                
+                item.insertBefore(previewContainer, item.firstChild);
+                qrHistoryList.appendChild(item);
+            });
+            
+            // 绑定查看和删除按钮
+            document.querySelectorAll('.view-qr').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = parseInt(btn.dataset.id);
+                    const qrData = qrList.find(q => q.id === id);
+                    if (qrData) {
+                        viewQR(qrData);
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.delete-qr').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = parseInt(btn.dataset.id);
+                    deleteQR(id);
+                });
+            });
+        }
+
+        function viewQR(qrData) {
+            // 关闭个人中心
+            closePersonalCenter();
+            
+            // 恢复类型设置
+            if (qrData.options.contentType === 'wifi') {
+                contentTypeBtns.forEach(btn => {
+                    if (btn.dataset.type === 'wifi') {
+                        btn.click();
+                    }
+                });
+                wifiSSID.value = qrData.options.wifiSSID || '';
+            } else {
+                contentTypeBtns.forEach(btn => {
+                    if (btn.dataset.type === 'text') {
+                        btn.click();
+                    }
+                });
+                qrContent.value = qrData.content;
+            }
+            
+            // 恢复设置
+            color1.value = qrData.options.color1;
+            if (qrData.options.isGradient) {
+                colorTypeBtns.forEach(btn => {
+                    if (btn.dataset.type === 'gradient') {
+                        btn.click();
+                    }
+                });
+                color2.value = qrData.options.color2;
+                gradientAngle.value = qrData.options.gradientAngle;
+                angleValue.textContent = qrData.options.gradientAngle + '°';
+                updateGradientPreview();
+            } else {
+                colorTypeBtns.forEach(btn => {
+                    if (btn.dataset.type === 'solid') {
+                        btn.click();
+                    }
+                });
+            }
+            
+            // 如果有logo
+            if (qrData.options.logo) {
+                logoDataUrl = qrData.options.logo;
+                logoImg.src = logoDataUrl;
+                logoPreview.classList.add('active');
+            } else {
+                logoDataUrl = null;
+                logoPreview.classList.remove('active');
+            }
+            
+            // 自动生成
+            generateBtn.click();
+            showNotification('已加载二维码设置', 'info');
+        }
+
+        function deleteQR(id) {
+            if (!confirm('确定要删除这个二维码吗？')) return;
+            
+            const userQRs = JSON.parse(localStorage.getItem(`qrcodes_${currentUser.username}`) || '[]');
+            const filteredQRs = userQRs.filter(qr => qr.id !== id);
+            localStorage.setItem(`qrcodes_${currentUser.username}`, JSON.stringify(filteredQRs));
+            
+            loadQRHistory();
+            showNotification('二维码已删除', 'success');
+        }
+
+        function deleteAllQR() {
+            if (!confirm('确定要清空所有二维码记录吗？此操作不可恢复！')) return;
+            
+            localStorage.removeItem(`qrcodes_${currentUser.username}`);
+            loadQRHistory();
+            showNotification('已清空所有记录', 'success');
+        }
+
+        // 颜色类型切换
+        colorTypeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                colorTypeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                isGradient = btn.dataset.type === 'gradient';
+                
+                gradientOnlyElements.forEach(el => {
+                    el.style.display = isGradient ? '' : 'none';
+                });
+                
+                updateGradientPreview();
+            });
+        });
+
+        // 渐变角度滑块
+        gradientAngle.addEventListener('input', () => {
+            angleValue.textContent = gradientAngle.value + '°';
+            updateGradientPreview();
+        });
+
+        // 更新渐变预览
+        function updateGradientPreview() {
+            const preview = document.querySelector('.gradient-preview');
+            if (preview) {
+                preview.style.background = `linear-gradient(${gradientAngle.value}deg, ${color1.value}, ${color2.value})`;
+            }
+        }
+
+        // Logo上传处理
+        logoUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // 验证文件类型
+            const validTypes = ['image/jpeg', 'image/png', 'image/svg+xml', 'image/gif'];
+            if (!validTypes.includes(file.type)) {
+                showNotification('请上传 JPG、PNG、SVG 或 GIF 格式的图片', 'error');
+                return;
+            }
+            
+            // 验证文件大小 (最大2MB)
+            if (file.size > 2 * 1024 * 1024) {
+                showNotification('图片大小不能超过 2MB', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                logoDataUrl = event.target.result;
+                logoImg.src = logoDataUrl;
+                logoName.textContent = file.name;
+                logoPreview.classList.add('active');
+                showNotification('Logo上传成功', 'success');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // 删除Logo
+        removeLogo.addEventListener('click', () => {
+            logoDataUrl = null;
+            logoUpload.value = '';
+            logoPreview.classList.remove('active');
+            showNotification('Logo已删除', 'info');
+        });
+
+        // 生成二维码
+        generateBtn.addEventListener('click', () => {
+            let content;
+            
+            if (contentType === 'wifi') {
+                content = generateWiFiContent();
+                if (!content) return; // generateWiFiContent已显示错误提示
+            } else {
+                content = qrContent.value.trim();
+                if (!content) {
+                    showNotification('请输入二维码内容', 'error');
+                    return;
+                }
+            }
+            
+            // 显示加载状态
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<span>⏳</span> 生成中...';
+            
+            setTimeout(() => {
+                try {
+                    // 清空旧的二维码，隐藏占位符
+                    qrContainer.innerHTML = '';
+                    
+                    // 配置二维码参数
+                    const options = {
+                        width: 300,
+                        height: 300,
+                        type: 'svg',
+                        data: content,
+                        image: logoDataUrl || '',
+                        dotsOptions: {
+                            type: 'rounded'
+                        },
+                        backgroundOptions: {
+                            color: '#ffffff'
+                        },
+                        imageOptions: {
+                            crossOrigin: 'anonymous',
+                            margin: 10
+                        },
+                        cornersSquareOptions: {
+                            type: 'extra-rounded'
+                        },
+                        cornersDotOptions: {
+                            type: 'dot'
+                        }
+                    };
+                    
+                    // 应用颜色设置
+                    if (isGradient) {
+                        options.dotsOptions.gradient = {
+                            type: 'linear',
+                            rotation: gradientAngle.value * (Math.PI / 180),
+                            colorStops: [
+                                { offset: 0, color: color1.value },
+                                { offset: 1, color: color2.value }
+                            ]
+                        };
+                    } else {
+                        options.dotsOptions.color = color1.value;
+                    }
+                    
+                    // 初始化并生成二维码
+                    qrCode = new QRCodeStyling(options);
+                    qrCode.append(qrContainer);
+                    
+                    // 如果已登录，保存到历史记录
+                    if (currentUser) {
+                        const historyOptions = {
+                            color1: color1.value,
+                            color2: color2.value,
+                            isGradient: isGradient,
+                            gradientAngle: gradientAngle.value,
+                            logo: logoDataUrl,
+                            contentType: contentType
+                        };
+                        
+                        if (contentType === 'wifi') {
+                            historyOptions.wifiSSID = wifiSSID.value;
+                        }
+                        
+                        saveQRHistory(content, historyOptions);
+                    }
+                    
+                    // 启用下载按钮
+                    downloadBtn.disabled = false;
+                    showNotification('二维码生成成功！', 'success');
+                    
+                } catch (error) {
+                    console.error('生成二维码失败:', error);
+                    showNotification('生成二维码失败，请重试', 'error');
+                }
+                
+                // 恢复按钮状态
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<span>⚡</span> 生成二维码';
+            }, 300);
+        });
+        
+        // 下载二维码
+        downloadBtn.addEventListener('click', () => {
+            if (!qrCode) {
+                showNotification('请先生成二维码', 'error');
+                return;
+            }
+            
+            try {
+                const content = qrContent.value.trim().substring(0, 20).replace(/[^a-zA-Z0-9]/g, '_') || 'qrcode';
+                const timestamp = new Date().getTime();
+                const filename = `${content}_${timestamp}.png`;
+                
+                qrCode.download({ name: filename, extension: 'png' });
+                showNotification('二维码下载中...', 'success');
+            } catch (error) {
+                console.error('下载失败:', error);
+                showNotification('下载失败，请重试', 'error');
+            }
+        });
+        
+        // 事件绑定
+        loginBtn.addEventListener('click', () => openAuthModal('login'));
+        registerBtn.addEventListener('click', () => openAuthModal('register'));
+        authModalClose.addEventListener('click', closeAuthModal);
+        personalCenterClose.addEventListener('click', closePersonalCenter);
+        
+        // 点击遮罩关闭模态框
+        authModal.addEventListener('click', (e) => {
+            if (e.target === authModal) closeAuthModal();
+        });
+        
+        personalCenterModal.addEventListener('click', (e) => {
+            if (e.target === personalCenterModal) closePersonalCenter();
+        });
+        
+        // 切换登录注册
+        switchToRegister.addEventListener('click', () => switchAuthTab('register'));
+        switchToLogin.addEventListener('click', () => switchAuthTab('login'));
+        
+        // 标签切换
+        authTabs.forEach(tab => {
+            tab.addEventListener('click', () => switchAuthTab(tab.dataset.tab));
+        });
+        
+        // 表单提交
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            login(username, password);
+        });
+        
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('register-username').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const passwordConfirm = document.getElementById('register-password-confirm').value;
+            
+            if (password !== passwordConfirm) {
+                showNotification('两次输入的密码不一致', 'error');
+                return;
+            }
+            
+            register(username, email, password);
+        });
+        
+        // 清空所有记录
+        deleteAllQr.addEventListener('click', deleteAllQR);
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initQRCode();
+            updateGradientPreview();
+            checkUserStatus();
+        });
+        
+        // 颜色选择器变化时更新预览
+        color1.addEventListener('input', updateGradientPreview);
+        color2.addEventListener('input', updateGradientPreview);
+    </script>
+</body>
+</html>
